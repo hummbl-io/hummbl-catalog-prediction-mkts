@@ -1,0 +1,35 @@
+repo:
+  name: hummbl-catalog-prediction-mkts
+  owner: hummbl-io
+  visibility: private
+  phase: "-1-admission"
+  status: incubating
+  default_branch: main
+  local_only: true
+
+purpose:
+  one_line: "Catalog surface for the prediction-mkts aggregator pillar (wave-1 pilot)."
+  non_purpose:
+    - "Not a live-state bus"
+    - "Not a secrets store"
+    - "Not a remote-published artifact (local-only until graduation gate)"
+
+cell:
+  plane: aggregator
+  surface: catalog
+  domain: prediction-mkts
+
+authority:
+  source_of_record: git
+  human_owner: Reuben Bowlby
+  steward: devin
+  canonicality: candidate
+
+consolidation:
+  if_promoted: "hummbl-aggregators consolidation monorepo (proposed; pending proposal Q4)"
+
+gates:
+  - G-ADMISSION-PACKET-PRESENT
+  - G-AUTHORITY-DECLARED
+  - G-CONSOLIDATION-PATH-DECLARED
+  - G-BOOTSTRAP-RECEIPT

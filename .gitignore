@@ -1,0 +1,24 @@
+# secrets / credentials
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# private working area (pre-boundary drafts)
+private/
+
+# python / node residue
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+node_modules/
+
+# scratch / outputs
+_scratch/
+_outputs/
+*.tmp
