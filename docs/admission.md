@@ -10,7 +10,7 @@
 | owner | Reuben Bowlby (hummbl-io) |
 | visibility | private |
 | phase | -1-admission |
-| bootstrap_files | README.md, AGENTS.md, hummbl.repo.yaml, LICENSE, .gitignore, docs/admission.md, docs/catalog.md, _receipts/bootstrap.jsonl |
+| bootstrap_files | README.md, CONSTITUTION.md, AGENTS.md, hummbl.repo.yaml, LICENSE, .gitignore, docs/admission.md, docs/consolidation-plan.md, docs/catalog.md, _receipts/bootstrap.jsonl |
 | first_gate | G-ADMISSION-PACKET-PRESENT |
 | gates | G-ADMISSION-PACKET-PRESENT, G-AUTHORITY-DECLARED, G-CONSOLIDATION-PATH-DECLARED, G-BOOTSTRAP-RECEIPT |
 | consolidation_target | hummbl-aggregators (proposed; pending proposal Q4) |
