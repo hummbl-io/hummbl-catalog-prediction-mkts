@@ -11,6 +11,10 @@
       "open_url": "https://api.elections.kalshi.com/trade-api/v2/exchange/status",
       "checked": {
         "on": "2026-12-25",
+        "of": [
+          "https://docs.kalshi.com/",
+          "https://api.elections.kalshi.com/trade-api/v2/exchange/status"
+        ],
         "docs": 200,
         "open_url": 200
       }
@@ -25,6 +29,10 @@
       "open_url": "https://gamma-api.polymarket.com/markets?limit=1",
       "checked": {
         "on": "2026-12-25",
+        "of": [
+          "https://docs.polymarket.com/",
+          "https://gamma-api.polymarket.com/markets?limit=1"
+        ],
         "docs": 200,
         "open_url": 200
       }
@@ -39,6 +47,10 @@
       "open_url": "https://api.manifold.markets/v0/markets?limit=1",
       "checked": {
         "on": "2026-12-25",
+        "of": [
+          "https://docs.manifold.markets/api",
+          "https://api.manifold.markets/v0/markets?limit=1"
+        ],
         "docs": 200,
         "open_url": 200
       }
@@ -53,6 +65,10 @@
       "open_url": "https://www.metaculus.com/api/posts/?limit=1",
       "checked": {
         "on": "2026-12-25",
+        "of": [
+          "https://www.metaculus.com/api/",
+          "https://www.metaculus.com/api/posts/?limit=1"
+        ],
         "docs": 200,
         "open_url": 200
       }
@@ -67,6 +83,10 @@
       "open_url": "https://www.predictit.org/api/marketdata/all/",
       "checked": {
         "on": "2026-12-25",
+        "of": [
+          "https://www.predictit.org/",
+          "https://www.predictit.org/api/marketdata/all/"
+        ],
         "docs": 200,
         "open_url": 200
       }
@@ -81,6 +101,10 @@
       "open_url": null,
       "checked": {
         "on": "2026-12-25",
+        "of": [
+          "https://www.gjopen.com/",
+          null
+        ],
         "docs": 200,
         "open_url": null
       }
@@ -95,6 +119,10 @@
       "open_url": null,
       "checked": {
         "on": "2026-12-25",
+        "of": [
+          "https://iem.uiowa.edu/",
+          null
+        ],
         "docs": 200,
         "open_url": null
       }
@@ -109,6 +137,10 @@
       "open_url": "https://www.cftc.gov/IndustryOversight/IndustryFilings/TradingOrganizationProducts",
       "checked": {
         "on": "2026-12-25",
+        "of": [
+          "https://www.cftc.gov/IndustryOversight/ContractsProducts/index.htm",
+          "https://www.cftc.gov/IndustryOversight/IndustryFilings/TradingOrganizationProducts"
+        ],
         "docs": 200,
         "open_url": 200
       }
@@ -123,6 +155,10 @@
       "open_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL&cosd=2026-01-01",
       "checked": {
         "on": "2026-12-25",
+        "of": [
+          "https://fred.stlouisfed.org/docs/api/fred/",
+          "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL&cosd=2026-01-01"
+        ],
         "docs": 200,
         "open_url": 200
       }
@@ -137,6 +173,10 @@
       "open_url": "https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0000SA0?latest=true",
       "checked": {
         "on": "2026-12-25",
+        "of": [
+          "https://www.bls.gov/developers/",
+          "https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0000SA0?latest=true"
+        ],
         "docs": 200,
         "open_url": 200
       }
@@ -151,6 +191,10 @@
       "open_url": "https://api.weather.gov/stations/KNYC/observations/latest",
       "checked": {
         "on": "2026-12-25",
+        "of": [
+          "https://www.weather.gov/documentation/services-web-api",
+          "https://api.weather.gov/stations/KNYC/observations/latest"
+        ],
         "docs": 200,
         "open_url": 200
       }
@@ -165,6 +209,10 @@
       "open_url": "https://catalog.data.gov/search?q=climate&per_page=1",
       "checked": {
         "on": "2026-12-25",
+        "of": [
+          "https://data.gov/developers/apis/",
+          "https://catalog.data.gov/search?q=climate&per_page=1"
+        ],
         "docs": 200,
         "open_url": 200
       }
@@ -179,6 +227,10 @@
       "open_url": "https://www.wikidata.org/wiki/Special:EntityData/Q42.json",
       "checked": {
         "on": "2026-12-25",
+        "of": [
+          "https://www.wikidata.org/wiki/Wikidata:Data_access",
+          "https://www.wikidata.org/wiki/Special:EntityData/Q42.json"
+        ],
         "docs": 200,
         "open_url": 200
       }

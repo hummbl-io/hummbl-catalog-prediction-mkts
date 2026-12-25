@@ -36,6 +36,7 @@ class CatalogTests(unittest.TestCase):
             "docs is not": lambda d: d["sources"][0].update(docs="http://example.com"),
             "open_url is not": lambda d: d["sources"][0].update(open_url="https://user:pw@example.com"),
             "role must be": lambda d: d["sources"][0].update(role="best"),
+            "not an object": lambda d: d["sources"].append("a string"),
             "holds is empty": lambda d: d["sources"][0].update(holds=" "),
             "unknown fields": lambda d: d["sources"][0].update(score=5),
             "not a date": lambda d: d["sources"][0]["checked"].update(on="yesterday"),
@@ -90,7 +91,10 @@ class CatalogTests(unittest.TestCase):
                 self.assertEqual(saved["sources"][0]["checked"]["docs"], answer)
 
     def test_check_repairs_old_results_but_stops_on_other_mistakes(self):
-        self.first["checked"] = {}
+        for old in ({}, None):
+            self.first["checked"] = old
+            self.assertEqual(self.run_check(self.data, 200)[0], 0)
+        del self.first["checked"]  # what the README tells people to write
         self.assertEqual(self.run_check(self.data, 200)[0], 0)
         self.first["docs"] = "http://example.com"
         code, said, _, asked = self.run_check(self.data, 200)
@@ -114,11 +118,22 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(self.first["checked"]["docs"], 404)
         self.assertEqual(catalog.problems(self.data), [])
 
+    def test_a_changed_address_needs_a_new_check(self):
+        source = next(s for s in self.data["sources"] if s["open_url"])
+        source["open_url"] = "https://example.com/replaced"
+        self.assertIn("address changed", "\n".join(catalog.problems(self.data)))
+
+    def test_a_list_as_a_role_is_reported_not_raised(self):
+        self.first["role"] = ["authority"]
+        self.assertIn("role must be", "\n".join(catalog.problems(self.data)))
+
     def test_a_source_that_did_not_answer_is_not_shown_as_open(self):
         source = next(s for s in self.data["sources"] if s["open_url"])
         source["checked"]["open_url"] = 503
         self.assertFalse(catalog.is_open(source))
-        self.assertIn("No answer (503)", catalog.render(self.data))
+        self.assertIn("Did not work (503)", catalog.render(self.data))
+        source["checked"]["open_url"] = 0
+        self.assertIn("| No answer |", catalog.render(self.data))
 
 
 if __name__ == "__main__":

@@ -51,7 +51,7 @@ def _is_result(code: object) -> bool:
 def problems(catalog: dict, results: bool = True) -> list[str]:
     """Everything wrong with the catalog, in plain words. Empty means it is fine.
 
-    With `results=False`, past check results are not looked at.
+    With `results=False`, past check results are not looked at and may be missing.
     """
     found = []
     ids = set()
@@ -63,10 +63,16 @@ def problems(catalog: dict, results: bool = True) -> list[str]:
     if not isinstance(catalog.get("sources"), list) or not catalog["sources"]:
         return found + ["the catalog has no sources"]
     for number, source in enumerate(catalog["sources"], 1):
+        if not isinstance(source, dict):
+            found.append(f"source {number}: not an object")
+            continue
         raw_id = source.get("id")
         label = raw_id if isinstance(raw_id, str) and raw_id.strip() else f"source {number}"
-        if set(source) != FIELDS:
-            wrong = sorted(set(source) ^ FIELDS)
+        wrong = set(source) ^ FIELDS
+        if not results:
+            wrong -= {"checked"}
+        if wrong:
+            wrong = sorted(wrong)
             found.append(f"{label}: missing or unknown fields {wrong}")
             continue
         if not isinstance(raw_id, str) or not raw_id.strip():
@@ -80,7 +86,7 @@ def problems(catalog: dict, results: bool = True) -> list[str]:
                 found.append(f"{label}: {field} is empty")
             elif len(source[field].splitlines()) > 1:
                 found.append(f"{label}: {field} has a line break")
-        if source["role"] not in ROLES:
+        if not isinstance(source["role"], str) or source["role"] not in ROLES:
             found.append(f"{label}: role must be one of {sorted(ROLES)}")
         if not _is_https(source["docs"]):
             found.append(f"{label}: docs is not an https address")
@@ -89,9 +95,11 @@ def problems(catalog: dict, results: bool = True) -> list[str]:
         if not results:
             continue
         checked = source["checked"]
-        if not isinstance(checked, dict) or set(checked) != {"on", "docs", "open_url"}:
-            found.append(f"{label}: checked must have on, docs and open_url")
+        if not isinstance(checked, dict) or set(checked) != {"on", "of", "docs", "open_url"}:
+            found.append(f"{label}: checked must have on, of, docs and open_url")
             continue
+        if checked["of"] != [source["docs"], source["open_url"]]:
+            found.append(f"{label}: an address changed since the last check, run: python catalog.py check")
         try:
             datetime.date.fromisoformat(checked["on"])
         except (TypeError, ValueError):
@@ -128,7 +136,8 @@ def render(catalog: dict) -> str:
         elif is_open(s):
             access = f"[Yes]({s['open_url']})"
         else:
-            access = f"No answer ({s['checked']['open_url']})"
+            code = s["checked"]["open_url"]
+            access = f"Did not work ({code})" if code else "No answer"
         cells = [
             f"[{s['name']}]({s['docs']})", s["holds"], s["operator"],
             s["role"], access, s["checked"]["on"],
@@ -176,7 +185,7 @@ def check(catalog: dict, today: str, get=status) -> list[str]:
         results = list(pool.map(get, addresses))
     failed = []
     for s, docs, opened in zip(sources, results[::2], results[1::2]):
-        s["checked"] = {"on": today, "docs": docs, "open_url": opened}
+        s["checked"] = {"on": today, "of": [s["docs"], s["open_url"]], "docs": docs, "open_url": opened}
         if docs != 200:
             failed.append(f"{s['id']}: docs answered {docs}")
         if opened not in (None, 200):
