@@ -60,7 +60,7 @@
     {
       "id": "predictit",
       "name": "PredictIt",
-      "operator": "PredictIt",
+      "operator": "Prediction Market Research Consortium",
       "role": "authority",
       "holds": "US political event markets",
       "docs": "https://www.predictit.org/",
@@ -106,11 +106,11 @@
       "role": "authority",
       "holds": "Exchanges and the event contracts they file",
       "docs": "https://www.cftc.gov/IndustryOversight/ContractsProducts/index.htm",
-      "open_url": null,
+      "open_url": "https://publicreporting.cftc.gov/resource/jun7-fc8e.json?$limit=1",
       "checked": {
-        "on": "2026-12-24",
+        "on": "2026-12-25",
         "docs": 200,
-        "open_url": null
+        "open_url": 200
       }
     },
     {
@@ -162,11 +162,11 @@
       "role": "aggregator",
       "holds": "Index of US government datasets",
       "docs": "https://data.gov/developers/apis/",
-      "open_url": null,
+      "open_url": "https://catalog.data.gov/search?q=climate&per_page=1",
       "checked": {
-        "on": "2026-12-24",
+        "on": "2026-12-25",
         "docs": 200,
-        "open_url": null
+        "open_url": 200
       }
     },
     {

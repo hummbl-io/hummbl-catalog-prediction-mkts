@@ -8,7 +8,7 @@
 | purpose | Catalog surface for the Prediction Markets aggregator pillar — curated index of the pillar's aggregator lanes, source families, and entity coverage |
 | non_purpose | Not a live-state bus; not a secrets store |
 | owner | Reuben Bowlby (hummbl-io) |
-| visibility | private |
+| visibility | public |
 | phase | -1-admission |
 | bootstrap_files | README.md, CONSTITUTION.md, AGENTS.md, hummbl.repo.yaml, LICENSE, .gitignore, docs/admission.md, docs/consolidation-plan.md, docs/catalog.md, _receipts/bootstrap.jsonl |
 | first_gate | G-ADMISSION-PACKET-PRESENT |
