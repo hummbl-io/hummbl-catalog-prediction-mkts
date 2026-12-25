@@ -6,7 +6,7 @@
 |---|---|
 | repo_name | hummbl-catalog-prediction-mkts |
 | purpose | Catalog surface for the Prediction Markets aggregator pillar — curated index of the pillar's aggregator lanes, source families, and entity coverage |
-| non_purpose | Not a live-state bus; not a secrets store; not remote-published |
+| non_purpose | Not a live-state bus; not a secrets store |
 | owner | Reuben Bowlby (hummbl-io) |
 | visibility | private |
 | phase | -1-admission |
