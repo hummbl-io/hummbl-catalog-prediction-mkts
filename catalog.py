@@ -1,0 +1,180 @@
+"""Check and print this catalog of data sources. Standard library only.
+
+  python catalog.py validate   check sources.json (no network)
+  python catalog.py render     rewrite docs/catalog.md from sources.json
+  python catalog.py check      open every address and record what came back
+"""
+
+from __future__ import annotations
+
+import concurrent.futures
+import datetime
+import json
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parent
+SOURCES = ROOT / "sources.json"
+PAGE = ROOT / "docs" / "catalog.md"
+ROLES = {
+    "authority": "publishes the original record",
+    "aggregator": "collects records from others",
+}
+FIELDS = {"id", "name", "operator", "role", "holds", "docs", "open_url", "checked"}
+USER_AGENT = "Mozilla/5.0 (compatible; catalog-check/0.1)"
+
+
+def load(path: Path = SOURCES) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _is_https(url: object) -> bool:
+    if not isinstance(url, str):
+        return False
+    parts = urlsplit(url)
+    return parts.scheme == "https" and bool(parts.hostname) and "@" not in parts.netloc
+
+
+def problems(catalog: dict) -> list[str]:
+    """Everything wrong with the catalog, in plain words. Empty means it is fine."""
+    found = []
+    ids = set()
+    if not catalog.get("sources"):
+        return ["the catalog has no sources"]
+    for number, source in enumerate(catalog["sources"], 1):
+        label = source.get("id") or f"source {number}"
+        if set(source) != FIELDS:
+            wrong = sorted(set(source) ^ FIELDS)
+            found.append(f"{label}: missing or unknown fields {wrong}")
+            continue
+        if label in ids:
+            found.append(f"{label}: listed twice")
+        ids.add(label)
+        for field in ("name", "operator", "holds"):
+            if not isinstance(source[field], str) or not source[field].strip():
+                found.append(f"{label}: {field} is empty")
+        if source["role"] not in ROLES:
+            found.append(f"{label}: role must be one of {sorted(ROLES)}")
+        if not _is_https(source["docs"]):
+            found.append(f"{label}: docs is not an https address")
+        if source["open_url"] is not None and not _is_https(source["open_url"]):
+            found.append(f"{label}: open_url is not an https address")
+        checked = source["checked"]
+        if not isinstance(checked, dict) or set(checked) != {"on", "docs", "open_url"}:
+            found.append(f"{label}: checked must have on, docs and open_url")
+            continue
+        try:
+            datetime.date.fromisoformat(checked["on"])
+        except (TypeError, ValueError):
+            found.append(f"{label}: checked.on is not a date")
+        if (source["open_url"] is None) != (checked["open_url"] is None):
+            found.append(f"{label}: open_url and its check do not match")
+    return found
+
+
+def is_open(source: dict) -> bool:
+    return source["checked"]["open_url"] == 200
+
+
+def render(catalog: dict) -> str:
+    sources = sorted(catalog["sources"], key=lambda s: s["name"].casefold())
+    open_count = sum(is_open(s) for s in sources)
+    lines = [
+        f"# {catalog['title']}: data sources",
+        "",
+        "Written by `python catalog.py render` from `sources.json`. Do not edit by hand.",
+        "",
+        f"{len(sources)} sources. {open_count} answered a request made without an account or key.",
+        "",
+        "| Source | What it holds | Run by | Role | Works without an account | Checked |",
+        "|---|---|---|---|---|---|",
+    ]
+    for s in sources:
+        if s["open_url"] is None:
+            access = "Not tested"
+        elif is_open(s):
+            access = f"[Yes]({s['open_url']})"
+        else:
+            access = f"No answer ({s['checked']['open_url']})"
+        cells = [
+            f"[{s['name']}]({s['docs']})", s["holds"], s["operator"],
+            s["role"], access, s["checked"]["on"],
+        ]
+        lines.append("| " + " | ".join(c.replace("|", "\\|") for c in cells) + " |")
+    lines += [
+        "",
+        "## What the columns mean",
+        "",
+        *(f"- **{role}**: {meaning}." for role, meaning in ROLES.items()),
+        "- **Works without an account**: one request, with no account or key, was answered on",
+        "  the date shown. It does not mean every part of the service is free, and it says",
+        "  nothing about reuse rights. Read the source's own terms before using its data.",
+        "- **Not tested**: no address that works without an account was found or tried.",
+        "",
+        "Being listed is not a recommendation, and the order is alphabetical.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def status(url: str | None, timeout: int = 25) -> int | None:
+    """The HTTP status for an address: 0 if it could not be reached, None if there is none.
+
+    Only the number is kept. Some sources redirect to addresses that carry
+    temporary access tokens, and those must never be saved.
+    """
+    if url is None:
+        return None
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.status
+    except urllib.error.HTTPError as error:
+        return error.code
+    except (OSError, ValueError):
+        return 0
+
+
+def check(catalog: dict, today: str, get=status) -> list[str]:
+    """Update every source's `checked` field. Returns the ones that did not answer."""
+    sources = catalog["sources"]
+    addresses = [url for s in sources for url in (s["docs"], s["open_url"])]
+    with concurrent.futures.ThreadPoolExecutor(12) as pool:
+        results = list(pool.map(get, addresses))
+    failed = []
+    for s, docs, opened in zip(sources, results[::2], results[1::2]):
+        s["checked"] = {"on": today, "docs": docs, "open_url": opened}
+        if docs != 200:
+            failed.append(f"{s['id']}: docs answered {docs}")
+        if opened not in (None, 200):
+            failed.append(f"{s['id']}: open_url answered {opened}")
+    return failed
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 1 or argv[0] not in ("validate", "render", "check"):
+        print(__doc__)
+        return 2
+    catalog = load()
+    failed = []
+    if argv[0] == "check":
+        today = datetime.datetime.now(datetime.UTC).date().isoformat()
+        failed = check(catalog, today)
+    wrong = problems(catalog)
+    if wrong:
+        print("\n".join(wrong))
+        return 1
+    if argv[0] == "check":
+        text = json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
+        SOURCES.write_text(text, encoding="utf-8", newline="\n")
+    if argv[0] in ("check", "render"):
+        PAGE.write_text(render(catalog), encoding="utf-8", newline="\n")
+    print("\n".join(failed) or f"{len(catalog['sources'])} sources are fine")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

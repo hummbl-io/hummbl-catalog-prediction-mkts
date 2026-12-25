@@ -1,0 +1,187 @@
+{
+  "title": "Prediction markets",
+  "sources": [
+    {
+      "id": "kalshi",
+      "name": "Kalshi",
+      "operator": "Kalshi",
+      "role": "authority",
+      "holds": "Event contracts on a US-regulated exchange",
+      "docs": "https://docs.kalshi.com/",
+      "open_url": "https://api.elections.kalshi.com/trade-api/v2/exchange/status",
+      "checked": {
+        "on": "2026-12-24",
+        "docs": 200,
+        "open_url": 200
+      }
+    },
+    {
+      "id": "polymarket",
+      "name": "Polymarket",
+      "operator": "Polymarket",
+      "role": "authority",
+      "holds": "Event markets settled on a blockchain",
+      "docs": "https://docs.polymarket.com/",
+      "open_url": "https://gamma-api.polymarket.com/markets?limit=1",
+      "checked": {
+        "on": "2026-12-24",
+        "docs": 200,
+        "open_url": 200
+      }
+    },
+    {
+      "id": "manifold",
+      "name": "Manifold",
+      "operator": "Manifold Markets",
+      "role": "authority",
+      "holds": "Play-money markets created by users",
+      "docs": "https://docs.manifold.markets/api",
+      "open_url": "https://api.manifold.markets/v0/markets?limit=1",
+      "checked": {
+        "on": "2026-12-24",
+        "docs": 200,
+        "open_url": 200
+      }
+    },
+    {
+      "id": "metaculus",
+      "name": "Metaculus",
+      "operator": "Metaculus",
+      "role": "aggregator",
+      "holds": "Forecasting questions and community forecasts",
+      "docs": "https://www.metaculus.com/api/",
+      "open_url": "https://www.metaculus.com/api/posts/?limit=1",
+      "checked": {
+        "on": "2026-12-24",
+        "docs": 200,
+        "open_url": 200
+      }
+    },
+    {
+      "id": "predictit",
+      "name": "PredictIt",
+      "operator": "PredictIt",
+      "role": "authority",
+      "holds": "US political event markets",
+      "docs": "https://www.predictit.org/",
+      "open_url": "https://www.predictit.org/api/marketdata/all/",
+      "checked": {
+        "on": "2026-12-24",
+        "docs": 200,
+        "open_url": 200
+      }
+    },
+    {
+      "id": "good-judgment",
+      "name": "Good Judgment Open",
+      "operator": "Good Judgment",
+      "role": "aggregator",
+      "holds": "Forecasting tournaments and crowd forecasts",
+      "docs": "https://www.gjopen.com/",
+      "open_url": null,
+      "checked": {
+        "on": "2026-12-24",
+        "docs": 200,
+        "open_url": null
+      }
+    },
+    {
+      "id": "iem",
+      "name": "Iowa Electronic Markets",
+      "operator": "University of Iowa",
+      "role": "authority",
+      "holds": "Research markets on elections",
+      "docs": "https://iem.uiowa.edu/",
+      "open_url": null,
+      "checked": {
+        "on": "2026-12-24",
+        "docs": 200,
+        "open_url": null
+      }
+    },
+    {
+      "id": "cftc",
+      "name": "CFTC contracts and products",
+      "operator": "US Commodity Futures Trading Commission",
+      "role": "authority",
+      "holds": "Exchanges and the event contracts they file",
+      "docs": "https://www.cftc.gov/IndustryOversight/ContractsProducts/index.htm",
+      "open_url": null,
+      "checked": {
+        "on": "2026-12-24",
+        "docs": 200,
+        "open_url": null
+      }
+    },
+    {
+      "id": "fred",
+      "name": "FRED",
+      "operator": "Federal Reserve Bank of St. Louis",
+      "role": "aggregator",
+      "holds": "US and international economic figures",
+      "docs": "https://fred.stlouisfed.org/docs/api/fred/",
+      "open_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL&cosd=2026-01-01",
+      "checked": {
+        "on": "2026-12-24",
+        "docs": 200,
+        "open_url": 200
+      }
+    },
+    {
+      "id": "bls",
+      "name": "BLS public data",
+      "operator": "US Bureau of Labor Statistics",
+      "role": "authority",
+      "holds": "US inflation, employment and pay figures",
+      "docs": "https://www.bls.gov/developers/",
+      "open_url": "https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0000SA0?latest=true",
+      "checked": {
+        "on": "2026-12-24",
+        "docs": 200,
+        "open_url": 200
+      }
+    },
+    {
+      "id": "nws",
+      "name": "National Weather Service",
+      "operator": "US NOAA",
+      "role": "authority",
+      "holds": "US weather observations and forecasts",
+      "docs": "https://www.weather.gov/documentation/services-web-api",
+      "open_url": "https://api.weather.gov/stations/KNYC/observations/latest",
+      "checked": {
+        "on": "2026-12-24",
+        "docs": 200,
+        "open_url": 200
+      }
+    },
+    {
+      "id": "data-gov",
+      "name": "Data.gov",
+      "operator": "US General Services Administration",
+      "role": "aggregator",
+      "holds": "Index of US government datasets",
+      "docs": "https://data.gov/developers/apis/",
+      "open_url": null,
+      "checked": {
+        "on": "2026-12-24",
+        "docs": 200,
+        "open_url": null
+      }
+    },
+    {
+      "id": "wikidata",
+      "name": "Wikidata",
+      "operator": "Wikimedia Foundation",
+      "role": "aggregator",
+      "holds": "Structured facts used to identify people, places and events",
+      "docs": "https://www.wikidata.org/wiki/Wikidata:Data_access",
+      "open_url": "https://www.wikidata.org/wiki/Special:EntityData/Q42.json",
+      "checked": {
+        "on": "2026-12-24",
+        "docs": 200,
+        "open_url": 200
+      }
+    }
+  ]
+}

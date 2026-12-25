@@ -1,12 +1,32 @@
-# Catalog — Prediction Markets
+# Prediction markets: data sources
 
-Catalog surface seed for the prediction-mkts aggregator pillar.
+Written by `python catalog.py render` from `sources.json`. Do not edit by hand.
 
-- Source discipline: `skills/omni-meta-aggregator-discovery` (market_pillars enum)
-- Pillar slug: `prediction-mkts`
-- Tier evidence: TIER_A density verified in `registry/planes.yaml`
-  (aggregator_domains evidence block, census 2026-09-21)
+13 sources. 9 answered a request made without an account or key.
 
-Entries land here as the pillar's aggregator corpus is extracted from the
-omni-meta catalog JSONs (run-20260921 evidence: 149 catalog entries, ~141
-unique, 13 pillars with JSON data).
+| Source | What it holds | Run by | Role | Works without an account | Checked |
+|---|---|---|---|---|---|
+| [BLS public data](https://www.bls.gov/developers/) | US inflation, employment and pay figures | US Bureau of Labor Statistics | authority | [Yes](https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0000SA0?latest=true) | 2026-12-24 |
+| [CFTC contracts and products](https://www.cftc.gov/IndustryOversight/ContractsProducts/index.htm) | Exchanges and the event contracts they file | US Commodity Futures Trading Commission | authority | Not tested | 2026-12-24 |
+| [Data.gov](https://data.gov/developers/apis/) | Index of US government datasets | US General Services Administration | aggregator | Not tested | 2026-12-24 |
+| [FRED](https://fred.stlouisfed.org/docs/api/fred/) | US and international economic figures | Federal Reserve Bank of St. Louis | aggregator | [Yes](https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL&cosd=2026-01-01) | 2026-12-24 |
+| [Good Judgment Open](https://www.gjopen.com/) | Forecasting tournaments and crowd forecasts | Good Judgment | aggregator | Not tested | 2026-12-24 |
+| [Iowa Electronic Markets](https://iem.uiowa.edu/) | Research markets on elections | University of Iowa | authority | Not tested | 2026-12-24 |
+| [Kalshi](https://docs.kalshi.com/) | Event contracts on a US-regulated exchange | Kalshi | authority | [Yes](https://api.elections.kalshi.com/trade-api/v2/exchange/status) | 2026-12-24 |
+| [Manifold](https://docs.manifold.markets/api) | Play-money markets created by users | Manifold Markets | authority | [Yes](https://api.manifold.markets/v0/markets?limit=1) | 2026-12-24 |
+| [Metaculus](https://www.metaculus.com/api/) | Forecasting questions and community forecasts | Metaculus | aggregator | [Yes](https://www.metaculus.com/api/posts/?limit=1) | 2026-12-24 |
+| [National Weather Service](https://www.weather.gov/documentation/services-web-api) | US weather observations and forecasts | US NOAA | authority | [Yes](https://api.weather.gov/stations/KNYC/observations/latest) | 2026-12-24 |
+| [Polymarket](https://docs.polymarket.com/) | Event markets settled on a blockchain | Polymarket | authority | [Yes](https://gamma-api.polymarket.com/markets?limit=1) | 2026-12-24 |
+| [PredictIt](https://www.predictit.org/) | US political event markets | PredictIt | authority | [Yes](https://www.predictit.org/api/marketdata/all/) | 2026-12-24 |
+| [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access) | Structured facts used to identify people, places and events | Wikimedia Foundation | aggregator | [Yes](https://www.wikidata.org/wiki/Special:EntityData/Q42.json) | 2026-12-24 |
+
+## What the columns mean
+
+- **authority**: publishes the original record.
+- **aggregator**: collects records from others.
+- **Works without an account**: one request, with no account or key, was answered on
+  the date shown. It does not mean every part of the service is free, and it says
+  nothing about reuse rights. Read the source's own terms before using its data.
+- **Not tested**: no address that works without an account was found or tried.
+
+Being listed is not a recommendation, and the order is alphabetical.

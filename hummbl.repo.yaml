@@ -1,18 +1,17 @@
 repo:
   name: hummbl-catalog-prediction-mkts
   owner: hummbl-io
-  visibility: private
+  visibility: public
   phase: "-1-admission"
   status: incubating
   default_branch: main
-  local_only: true
+  local_only: false
 
 purpose:
   one_line: "Catalog surface for the prediction-mkts aggregator pillar (wave-1 pilot)."
   non_purpose:
     - "Not a live-state bus"
     - "Not a secrets store"
-    - "Not a remote-published artifact (local-only until graduation gate)"
 
 cell:
   plane: aggregator

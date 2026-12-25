@@ -7,5 +7,6 @@ Fleet conventions apply (`~/.agents/AGENTS.md` + `rules/`). Repo-specific:
 - **No secrets** — never commit `.env*`, tokens, or credential material.
 - **Branches** — `<type>/<agent>/<short-desc>`; never commit to `main`.
 - **Receipts** — bootstrap and gate evidence land in `_receipts/`.
-- Docs-surface repo: content is markdown; keep prose ASCII-favored per fleet
-  encoding conventions.
+- `sources.json` is the content. `docs/catalog.md` is written from it by
+  `python catalog.py render`; never edit that page by hand.
+- Run `python -m unittest discover -s tests` before a commit.
