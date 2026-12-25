@@ -43,6 +43,7 @@ class CatalogTests(unittest.TestCase):
             "not a date": lambda d: d["sources"][0]["checked"].update(on="yesterday"),
             "has no sources": lambda d: d.update(sources=[]),
             "title is empty": lambda d: d.update(title=""),
+            "title has a line break": lambda d: d.update(title="Markets\n"),
             "root fields": lambda d: d.update(extra=1),
             "id is empty": lambda d: d["sources"][0].update(id=""),
             "holds has a line break": lambda d: d["sources"][0].update(holds="one\ntwo"),
@@ -56,6 +57,17 @@ class CatalogTests(unittest.TestCase):
                 broken = copy.deepcopy(self.data)
                 spoil(broken)
                 self.assertIn(expected, "\n".join(catalog.problems(broken)))
+
+    def test_only_plain_dates_are_accepted(self):
+        for on in ("20261225", "2026-W52-5", "2026-13-01", "2026-12-25\n", None, 20261225):
+            with self.subTest(on):
+                self.first["checked"]["on"] = on
+                self.assertIn("not a date", "\n".join(catalog.problems(self.data)))
+
+    def test_a_catalog_that_is_not_an_object_is_reported_not_raised(self):
+        for data in ([], None, "text", 5):
+            with self.subTest(data):
+                self.assertEqual(catalog.problems(data), ["the catalog is not an object"])
 
     def test_malformed_addresses_are_reported_not_raised(self):
         for url in ("https://[::1", "https://example.com:port/", "https://", "https://example.com/\n", "https://example.com/a b", None, 5):

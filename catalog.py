@@ -11,6 +11,7 @@ import concurrent.futures
 import datetime
 import http.client
 import json
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -53,11 +54,24 @@ def _is_result(code: object) -> bool:
     return isinstance(code, int) and not isinstance(code, bool) and (code == 0 or 100 <= code <= 599)
 
 
-def problems(catalog: dict, results: bool = True) -> list[str]:
+def _is_date(text: object) -> bool:
+    """A real date written as YYYY-MM-DD. Python also reads forms like 20261225, which the page would show as is."""
+    if not isinstance(text, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", text):
+        return False
+    try:
+        datetime.date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
+
+
+def problems(catalog: object, results: bool = True) -> list[str]:
     """Everything wrong with the catalog, in plain words. Empty means it is fine.
 
     With `results=False`, past check results are not looked at and may be missing.
     """
+    if not isinstance(catalog, dict):
+        return ["the catalog is not an object"]
     found = []
     ids = set()
     if set(catalog) != {"title", "sources"}:
@@ -65,6 +79,8 @@ def problems(catalog: dict, results: bool = True) -> list[str]:
         found.append(f"catalog: missing or unknown root fields {wrong}")
     if not isinstance(catalog.get("title"), str) or not catalog["title"].strip():
         found.append("catalog: title is empty")
+    elif _breaks(catalog["title"]):
+        found.append("catalog: title has a line break")
     if not isinstance(catalog.get("sources"), list) or not catalog["sources"]:
         return found + ["the catalog has no sources"]
     for number, source in enumerate(catalog["sources"], 1):
@@ -107,10 +123,8 @@ def problems(catalog: dict, results: bool = True) -> list[str]:
             continue
         if checked["of"] != [source["docs"], source["open_url"]]:
             found.append(f"{label}: an address changed since the last check, run: python catalog.py check")
-        try:
-            datetime.date.fromisoformat(checked["on"])
-        except (TypeError, ValueError):
-            found.append(f"{label}: checked.on is not a date")
+        if not _is_date(checked["on"]):
+            found.append(f"{label}: checked.on is not a date like 2026-12-25")
         if not _is_result(checked["docs"]):
             found.append(f"{label}: checked.docs must be an HTTP status or 0")
         if (source["open_url"] is None) != (checked["open_url"] is None):
