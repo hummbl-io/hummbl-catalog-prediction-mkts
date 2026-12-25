@@ -33,7 +33,7 @@ def load(path: Path = SOURCES) -> dict:
 
 
 def _is_https(url: object) -> bool:
-    if not isinstance(url, str):
+    if not isinstance(url, str) or any(c.isspace() or not c.isprintable() for c in url):
         return False
     try:
         parts = urlsplit(url)
@@ -41,6 +41,11 @@ def _is_https(url: object) -> bool:
     except ValueError:
         return False
     return parts.scheme == "https" and bool(parts.hostname) and "@" not in parts.netloc
+
+
+def _breaks(text: str) -> bool:
+    """A line break anywhere, also at the very end, would split a row of the page."""
+    return text.splitlines(keepends=True) != text.splitlines()
 
 
 def _is_result(code: object) -> bool:
@@ -81,10 +86,12 @@ def problems(catalog: dict, results: bool = True) -> list[str]:
             found.append(f"{label}: listed twice")
         else:
             ids.add(raw_id)
+            if _breaks(raw_id):
+                found.append(f"source {number}: id has a line break")
         for field in ("name", "operator", "holds"):
             if not isinstance(source[field], str) or not source[field].strip():
                 found.append(f"{label}: {field} is empty")
-            elif len(source[field].splitlines()) > 1:
+            elif _breaks(source[field]):
                 found.append(f"{label}: {field} has a line break")
         if not isinstance(source["role"], str) or source["role"] not in ROLES:
             found.append(f"{label}: role must be one of {sorted(ROLES)}")
@@ -160,7 +167,7 @@ def render(catalog: dict) -> str:
 
 
 def status(url: str | None, timeout: int = 25) -> int | None:
-    """The HTTP status for an address: 0 if it could not be reached, None if there is none.
+    """The HTTP status for an address: 0 if there was no usable answer, None if there is no address.
 
     Only the number is kept. Some sources redirect to addresses that carry
     temporary access tokens, and those must never be saved.
@@ -170,11 +177,12 @@ def status(url: str | None, timeout: int = 25) -> int | None:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            return response.status
+            code = response.status
     except urllib.error.HTTPError as error:
-        return error.code
+        code = error.code
     except (OSError, ValueError, http.client.HTTPException):
         return 0
+    return code if _is_result(code) else 0
 
 
 def check(catalog: dict, today: str, get=status) -> list[str]:

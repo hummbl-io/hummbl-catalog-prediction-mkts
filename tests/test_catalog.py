@@ -6,6 +6,7 @@ import json
 import sys
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest import mock
 
@@ -45,6 +46,8 @@ class CatalogTests(unittest.TestCase):
             "root fields": lambda d: d.update(extra=1),
             "id is empty": lambda d: d["sources"][0].update(id=""),
             "holds has a line break": lambda d: d["sources"][0].update(holds="one\ntwo"),
+            "name has a line break": lambda d: d["sources"][0].update(name="one\n"),
+            "id has a line break": lambda d: d["sources"][0].update(id="one\r\n"),
             "checked.docs must be": lambda d: d["sources"][0]["checked"].update(docs="200"),
             "checked.open_url must be": lambda d: next(s for s in d["sources"] if s["open_url"])["checked"].update(open_url="200"),
         }
@@ -55,7 +58,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertIn(expected, "\n".join(catalog.problems(broken)))
 
     def test_malformed_addresses_are_reported_not_raised(self):
-        for url in ("https://[::1", "https://example.com:port/", "https://", None, 5):
+        for url in ("https://[::1", "https://example.com:port/", "https://", "https://example.com/\n", "https://example.com/a b", None, 5):
             with self.subTest(url):
                 self.first["docs"] = url
                 self.assertIn("docs is not", "\n".join(catalog.problems(self.data)))
@@ -64,6 +67,11 @@ class CatalogTests(unittest.TestCase):
         for error in (http.client.BadStatusLine("x"), OSError("down")):
             with self.subTest(error), mock.patch("urllib.request.urlopen", side_effect=error):
                 self.assertEqual(catalog.status("https://example.com/"), 0)
+
+    def test_a_number_that_is_not_an_http_status_counts_as_no_answer(self):
+        odd = urllib.error.HTTPError("https://example.com/", 600, "Probe", {}, None)
+        with mock.patch("urllib.request.urlopen", side_effect=odd):
+            self.assertEqual(catalog.status("https://example.com/"), 0)
 
     def run_check(self, data, answer):
         """Run `check` on a copy, with every request answered by `answer`."""
@@ -119,9 +127,12 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(catalog.problems(self.data), [])
 
     def test_a_changed_address_needs_a_new_check(self):
-        source = next(s for s in self.data["sources"] if s["open_url"])
-        source["open_url"] = "https://example.com/replaced"
-        self.assertIn("address changed", "\n".join(catalog.problems(self.data)))
+        for field in ("docs", "open_url"):
+            with self.subTest(field):
+                data = copy.deepcopy(self.data)
+                source = next(s for s in data["sources"] if s["open_url"])
+                source[field] = "https://example.com/replaced"
+                self.assertIn("address changed", "\n".join(catalog.problems(data)))
 
     def test_a_list_as_a_role_is_reported_not_raised(self):
         self.first["role"] = ["authority"]

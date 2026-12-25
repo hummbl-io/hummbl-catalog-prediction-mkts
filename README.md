@@ -6,7 +6,7 @@ A checked list of 13 data sources for prediction markets: markets, forecasts, th
 
 For each source it says what it holds, who runs it, whether it publishes original records or
 collects them from others, and whether it answered a request made without an account. Every
-address was opened on the date shown.
+listed address was opened on the date shown. A source with no address to try says "Not tested".
 
 ## Use it
 
@@ -23,7 +23,7 @@ python -m unittest discover -s tests
 
 ## Add a source
 
-Add an entry to `sources.json`, then run `python catalog.py check`. Use the source's own
+Add an entry to `sources.json` without `checked`, then run `python catalog.py check`, which adds it. Use the source's own
 documentation page for `docs`. Set `open_url` to an address that works without an account, or
 to `null` if there is none.
 
