@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import datetime
+import http.client
 import json
 import sys
 import urllib.error
@@ -34,34 +35,59 @@ def load(path: Path = SOURCES) -> dict:
 def _is_https(url: object) -> bool:
     if not isinstance(url, str):
         return False
-    parts = urlsplit(url)
+    try:
+        parts = urlsplit(url)
+        parts.port  # noqa: B018  a bad port raises here
+    except ValueError:
+        return False
     return parts.scheme == "https" and bool(parts.hostname) and "@" not in parts.netloc
 
 
-def problems(catalog: dict) -> list[str]:
-    """Everything wrong with the catalog, in plain words. Empty means it is fine."""
+def _is_result(code: object) -> bool:
+    """An HTTP status, or 0 for an address that could not be reached."""
+    return isinstance(code, int) and not isinstance(code, bool) and (code == 0 or 100 <= code <= 599)
+
+
+def problems(catalog: dict, results: bool = True) -> list[str]:
+    """Everything wrong with the catalog, in plain words. Empty means it is fine.
+
+    With `results=False`, past check results are not looked at.
+    """
     found = []
     ids = set()
-    if not catalog.get("sources"):
-        return ["the catalog has no sources"]
+    if set(catalog) != {"title", "sources"}:
+        wrong = sorted(set(catalog) ^ {"title", "sources"})
+        found.append(f"catalog: missing or unknown root fields {wrong}")
+    if not isinstance(catalog.get("title"), str) or not catalog["title"].strip():
+        found.append("catalog: title is empty")
+    if not isinstance(catalog.get("sources"), list) or not catalog["sources"]:
+        return found + ["the catalog has no sources"]
     for number, source in enumerate(catalog["sources"], 1):
-        label = source.get("id") or f"source {number}"
+        raw_id = source.get("id")
+        label = raw_id if isinstance(raw_id, str) and raw_id.strip() else f"source {number}"
         if set(source) != FIELDS:
             wrong = sorted(set(source) ^ FIELDS)
             found.append(f"{label}: missing or unknown fields {wrong}")
             continue
-        if label in ids:
+        if not isinstance(raw_id, str) or not raw_id.strip():
+            found.append(f"source {number}: id is empty")
+        elif raw_id in ids:
             found.append(f"{label}: listed twice")
-        ids.add(label)
+        else:
+            ids.add(raw_id)
         for field in ("name", "operator", "holds"):
             if not isinstance(source[field], str) or not source[field].strip():
                 found.append(f"{label}: {field} is empty")
+            elif len(source[field].splitlines()) > 1:
+                found.append(f"{label}: {field} has a line break")
         if source["role"] not in ROLES:
             found.append(f"{label}: role must be one of {sorted(ROLES)}")
         if not _is_https(source["docs"]):
             found.append(f"{label}: docs is not an https address")
         if source["open_url"] is not None and not _is_https(source["open_url"]):
             found.append(f"{label}: open_url is not an https address")
+        if not results:
+            continue
         checked = source["checked"]
         if not isinstance(checked, dict) or set(checked) != {"on", "docs", "open_url"}:
             found.append(f"{label}: checked must have on, docs and open_url")
@@ -70,8 +96,12 @@ def problems(catalog: dict) -> list[str]:
             datetime.date.fromisoformat(checked["on"])
         except (TypeError, ValueError):
             found.append(f"{label}: checked.on is not a date")
+        if not _is_result(checked["docs"]):
+            found.append(f"{label}: checked.docs must be an HTTP status or 0")
         if (source["open_url"] is None) != (checked["open_url"] is None):
             found.append(f"{label}: open_url and its check do not match")
+        elif checked["open_url"] is not None and not _is_result(checked["open_url"]):
+            found.append(f"{label}: checked.open_url must be an HTTP status or 0")
     return found
 
 
@@ -112,7 +142,7 @@ def render(catalog: dict) -> str:
         "- **Works without an account**: one request, with no account or key, was answered on",
         "  the date shown. It does not mean every part of the service is free, and it says",
         "  nothing about reuse rights. Read the source's own terms before using its data.",
-        "- **Not tested**: no address that works without an account was found or tried.",
+        "- **Not tested**: we have no address that reliably answers a program without an account.",
         "",
         "Being listed is not a recommendation, and the order is alphabetical.",
         "",
@@ -134,7 +164,7 @@ def status(url: str | None, timeout: int = 25) -> int | None:
             return response.status
     except urllib.error.HTTPError as error:
         return error.code
-    except (OSError, ValueError):
+    except (OSError, ValueError, http.client.HTTPException):
         return 0
 
 
@@ -161,6 +191,10 @@ def main(argv: list[str]) -> int:
     catalog = load()
     failed = []
     if argv[0] == "check":
+        wrong = problems(catalog, results=False)
+        if wrong:
+            print("\n".join(wrong))
+            return 1
         today = datetime.datetime.now(datetime.UTC).date().isoformat()
         failed = check(catalog, today)
     wrong = problems(catalog)

@@ -1,7 +1,6 @@
-Copyright 2026 HUMMBL, LLC. All rights reserved.
+Copyright 2026 Reuben Bowlby
 
-This software and associated documentation files (the "Software") are the
-proprietary and confidential information of HUMMBL, LLC.
+Licensed under either of the Apache License, Version 2.0 (LICENSE-APACHE) or
+the MIT License (LICENSE-MIT), at your option.
 
-Unauthorized copying, distribution, modification, or use of this Software
-is strictly prohibited. For licensing inquiries, contact: legal@hummbl.io
+SPDX-License-Identifier: MIT OR Apache-2.0

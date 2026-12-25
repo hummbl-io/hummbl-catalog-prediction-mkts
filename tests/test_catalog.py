@@ -1,7 +1,13 @@
+import contextlib
 import copy
+import http.client
+import io
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import catalog
@@ -34,12 +40,62 @@ class CatalogTests(unittest.TestCase):
             "unknown fields": lambda d: d["sources"][0].update(score=5),
             "not a date": lambda d: d["sources"][0]["checked"].update(on="yesterday"),
             "has no sources": lambda d: d.update(sources=[]),
+            "title is empty": lambda d: d.update(title=""),
+            "root fields": lambda d: d.update(extra=1),
+            "id is empty": lambda d: d["sources"][0].update(id=""),
+            "holds has a line break": lambda d: d["sources"][0].update(holds="one\ntwo"),
+            "checked.docs must be": lambda d: d["sources"][0]["checked"].update(docs="200"),
+            "checked.open_url must be": lambda d: next(s for s in d["sources"] if s["open_url"])["checked"].update(open_url="200"),
         }
         for expected, spoil in cases.items():
             with self.subTest(expected):
                 broken = copy.deepcopy(self.data)
                 spoil(broken)
                 self.assertIn(expected, "\n".join(catalog.problems(broken)))
+
+    def test_malformed_addresses_are_reported_not_raised(self):
+        for url in ("https://[::1", "https://example.com:port/", "https://", None, 5):
+            with self.subTest(url):
+                self.first["docs"] = url
+                self.assertIn("docs is not", "\n".join(catalog.problems(self.data)))
+
+    def test_a_broken_reply_counts_as_unreachable(self):
+        for error in (http.client.BadStatusLine("x"), OSError("down")):
+            with self.subTest(error), mock.patch("urllib.request.urlopen", side_effect=error):
+                self.assertEqual(catalog.status("https://example.com/"), 0)
+
+    def run_check(self, data, answer):
+        """Run `check` on a copy, with every request answered by `answer`."""
+        with tempfile.TemporaryDirectory() as folder:
+            sources, page = Path(folder) / "sources.json", Path(folder) / "catalog.md"
+            sources.write_text(json.dumps(data), encoding="utf-8")
+            real, out = catalog.check, io.StringIO()
+            asked = mock.Mock(side_effect=lambda url: None if url is None else answer)
+            with (
+                mock.patch.object(catalog, "PAGE", page),
+                mock.patch.object(catalog, "load", lambda: json.loads(sources.read_text(encoding="utf-8"))),
+                mock.patch.object(catalog, "SOURCES", sources),
+                mock.patch.object(catalog, "check", lambda c, today: real(c, today, get=asked)),
+                contextlib.redirect_stdout(out),
+            ):
+                code = catalog.main(["check"])
+            return code, out.getvalue(), json.loads(sources.read_text(encoding="utf-8")), asked.called
+
+    def test_unreachable_sources_are_named_and_saved(self):
+        for answer in (0, 202):
+            with self.subTest(answer):
+                code, said, saved, _ = self.run_check(self.data, answer)
+                self.assertEqual(code, 1)
+                self.assertIn(f"{self.first['id']}: docs answered {answer}", said)
+                self.assertEqual(saved["sources"][0]["checked"]["docs"], answer)
+
+    def test_check_repairs_old_results_but_stops_on_other_mistakes(self):
+        self.first["checked"] = {}
+        self.assertEqual(self.run_check(self.data, 200)[0], 0)
+        self.first["docs"] = "http://example.com"
+        code, said, _, asked = self.run_check(self.data, 200)
+        self.assertEqual((code, asked), (1, False))
+        self.assertIn("docs is not", said)
 
     def test_an_open_address_needs_a_check_result(self):
         broken = copy.deepcopy(self.data)

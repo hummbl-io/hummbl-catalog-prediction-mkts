@@ -39,3 +39,7 @@ to `null` if there is none.
 This repository was created on 28 September 2026 as an empty starting point. How it was
 admitted, and what may happen to it later, is in [docs/admission.md](docs/admission.md) and
 [docs/consolidation-plan.md](docs/consolidation-plan.md).
+
+## License
+
+MIT or Apache 2.0, at your option. Copyright 2026 Reuben Bowlby. See [LICENSE](LICENSE).
