@@ -21,6 +21,13 @@
 
 pillar has TIER_A aggregator density (registry/planes.yaml aggregator_domains evidence: TIER_A=63, 13 pillars with JSON catalog data).
 
+## Changed since admission
+
+The table above is the record as it was admitted. Since then the repository has been published
+on GitHub, so it is public and "not remote-published" no longer applies. In December 2026 it also
+gained `catalog.py`, `sources.json`, `tests/`, a test workflow, and a license of MIT or Apache 2.0
+(`LICENSE-MIT`, `LICENSE-APACHE`).
+
 ## Registry row
 
 `registry/repo-names.yaml` → `allocations.hummbl-catalog-prediction-mkts` (`status: admitted` at mint;
